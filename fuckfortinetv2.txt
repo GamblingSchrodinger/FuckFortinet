@@ -1,0 +1,19 @@
+cd 'C:\Program Files\Cloudflare\Cloudflare WARP\'
+.\warp-cli.exe disconnect
+.\warp-cli.exe tunnel endpoint reset
+.\warp-cli.exe tunnel protocol set WireGuard
+.\warp-cli.exe tunnel mtu set 1280
+.\warp-cli.exe mode warp
+.\warp-cli.exe connect
+
+for ($i = 1; $i -le 5; $i++) {
+    Start-Sleep -Seconds 5
+    $status = .\warp-cli.exe status
+    if ($status -match "Connected") { break }
+    Write-Host "Still connecting (Attempt $i/5)... retrying..."
+    .\warp-cli.exe connect
+}
+
+.\warp-cli.exe status
+.\warp-cli.exe settings | Select-String "MTU|Mode|protocol"
+(Invoke-WebRequest -Uri "https://www.cloudflare.com/cdn-cgi/trace" -UseBasicParsing).Content -split "`n" | Select-String "warp"
